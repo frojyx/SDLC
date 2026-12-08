@@ -1,0 +1,32 @@
+@startuml
+!include _style.iuml
+hide empty description
+mainframe **state machine** SM-01 Жизненный цикл бронирования (Booking)
+
+state "Черновик\n(Выбор слотов)" as Draft
+state "Удержание слота\n(HELD)" as Held
+state "Сбор долей\n(SPLIT_PENDING)" as SplitPending
+state "Подтверждено\n(CONFIRMED)" as Confirmed
+state "Просрочено\n(EXPIRED)" as Expired
+state "Отменено\n(CANCELLED)" as Cancelled
+state "Завершено\n(COMPLETED)" as Completed
+
+[*] --> Draft
+
+Draft --> Held : подтвердить выбор [слот свободен] /\nSELECT ... FOR UPDATE, старт таймера
+Draft --> [*] : отмена выбора или\nслот занят / на ТО
+
+Held --> SplitPending : выбрана сплит-оплата [CR-001] /\nсоздать SplitPaymentGroup (20 мин)
+Held --> Confirmed : оплата картой или абонементом /\nснимок тарифа, отправить билет (SMTP)
+Held --> Expired : таймаут 10 мин или отказ банка /\nосвободить тайм-слоты
+
+SplitPending --> Confirmed : все доли оплачены [до 20 мин] /\nзакрыть группу, отправить билеты
+SplitPending --> Expired : таймаут 20 мин [неполный сбор] /\nосвободить слоты, возврат долей
+
+Confirmed --> Cancelled : отмена клиентом или ТО /\nвозврат по регламенту (24 ч / 12 ч / 6 ч)
+Confirmed --> Completed : время сеанса истекло /\nоткрыть доступ к отзыву
+
+Expired --> [*]
+Cancelled --> [*]
+Completed --> [*]
+@enduml

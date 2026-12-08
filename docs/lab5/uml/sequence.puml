@@ -1,0 +1,46 @@
+@startuml
+!include _style.iuml
+hide footbox
+mainframe **sd** SD-01 Бронирование корта с защитой от овербукинга (UC-03 / UC-08)
+
+actor "Клиент\n(Спортсмен)" as Client
+boundary "Веб-интерфейс\n(React SPA)" as UI
+participant "Сервис бронирования\n(Spring Boot)" as BookingSvc
+participant "БД PostgreSQL\n(TimeSlot / Booking)" as DB
+participant "Эквайринг и SMTP\n(WebPay / Почта)" as Ext
+
+Client -> UI : Выбрать слоты, инвентарь и оплату
+activate UI
+
+UI -> BookingSvc : POST /api/bookings (slotIds, equipment, mode)
+activate BookingSvc
+
+BookingSvc -> DB : BEGIN; SELECT ... FOR UPDATE (slotIds)
+activate DB
+DB --> BookingSvc : статус тайм-слотов (≤ 500 мс)
+deactivate DB
+
+alt слоты свободны и не на ТО
+  BookingSvc -> DB : UPDATE TimeSlot=HELD; INSERT Booking
+  activate DB
+  DB --> BookingSvc : bookingId, снимок тарифа, holdUntil
+  deactivate DB
+
+  BookingSvc -> Ext : Инициировать платёж / сплит-сессию
+  activate Ext
+  Ext --> BookingSvc : webhook: payment.succeeded
+  deactivate Ext
+
+  BookingSvc -> DB : UPDATE Booking=CONFIRMED; COMMIT
+  BookingSvc ->> Ext : Отправить электронный билет (SMTP)
+  BookingSvc --> UI : 201 Created (bookingNumber, код пропуска)
+  UI --> Client : Показать подтверждение и код пропуска
+else слот занят или на ТО
+  BookingSvc -> DB : ROLLBACK
+  BookingSvc --> UI : 409 Conflict (альтернативные слоты)
+  UI --> Client : Сообщить о занятости и предложить слоты
+end
+
+deactivate BookingSvc
+deactivate UI
+@enduml

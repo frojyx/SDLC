@@ -1,0 +1,53 @@
+@startuml
+!include _style.iuml
+skinparam dpi 180
+left to right direction
+skinparam nodesep 26
+skinparam ranksep 46
+
+actor "**Гость**\nИщет корты, смотрит\nрасписание и входит в систему" as Guest
+actor "**Клиент (Спортсмен)**\nБронирует корты, оплачивает\nабонементы и оставляет отзывы" as Client
+actor "**Администратор**\nУправляет кортами, блокирует\nслоты на ТО и ведёт отчёты" as Admin
+
+Admin -up-|> Client
+Client -up-|> Guest
+
+rectangle "SportSpot (Сервис бронирования спортивных площадок)" {
+  usecase "UC-06\nУправлять кортами\nи блокировкой на ТО\nТарифы, расписание и ТО" as UC06
+  usecase "UC-09\nАнализировать загрузку\nи модерировать отзывы\nОтчёты клубов и аудит" as UC09
+  usecase "UC-04\nПриобрести абонемент\nи серию броней\nПакеты 10/20 ч и повторы" as UC04
+  usecase "UC-03\nОформить бронирование\nи оплату корта\nСлоты, инвентарь и чекаут" as UC03
+  usecase "UC-05\nУправлять бронями\nи отзывами в кабинете\nОтмена, перенос и оценки" as UC05
+  usecase "UC-01\nУправлять учётной\nзаписью и доступом\nРегистрация, JWT и RBAC" as UC01
+  usecase "UC-02\nИскать площадки\nи смотреть расписание\nКаталог, фильтры и галерея" as UC02
+
+  usecase "UC-08\nЗаблокировать слот\nот овербукинга\nSELECT ... FOR UPDATE и таймаут" as UC08
+  usecase "UC-07\nПровести совместную\nсплит-оплату (CR-001)\nДолевая оплата по ссылке" as UC07
+}
+
+actor "**Платёжный шлюз**\nWebPay / BePaid / ЕРИП:\nэквайринг, вебхуки и возвраты" as PaymentGW
+actor "**Почтовый сервер (SMTP)**\nАсинхронная отправка билетов,\nчеков и уведомлений" as SmtpServer
+
+Guest --> UC01
+Guest --> UC02
+
+Client --> UC03
+Client --> UC04
+Client --> UC05
+
+Admin --> UC06
+Admin --> UC09
+
+UC06 ..> UC08 : <<include>>
+UC04 ..> UC08 : <<include>>
+UC03 ..> UC08 : <<include>>
+
+UC03 <.. UC07 : <<extend>>
+
+UC04 -- PaymentGW
+UC03 -- PaymentGW
+UC07 -- PaymentGW
+
+UC03 -- SmtpServer
+UC05 -- SmtpServer
+@enduml

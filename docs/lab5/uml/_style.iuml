@@ -1,0 +1,60 @@
+' Единый строгий монохромный стиль UML 2.5 для диаграмм SportSpot
+skinparam dpi 220
+skinparam shadowing false
+skinparam monochrome true
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam defaultFontColor #111111
+skinparam ArrowColor #222222
+skinparam ArrowFontColor #111111
+skinparam ArrowFontSize 12
+skinparam linetype polyline
+
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  BorderThickness 1.2
+  FontStyle bold
+}
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  BorderThickness 1.0
+}
+
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 12
+}
+
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  DiamondBackgroundColor #FFFFFF
+  DiamondBorderColor #222222
+  StartColor #111111
+  EndColor #111111
+  BarColor #111111
+}
+
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  StartColor #111111
+  EndColor #111111
+}
+
+skinparam sequence {
+  LifeLineBorderColor #444444
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantBorderColor #222222
+  BoxBackgroundColor #FFFFFF
+  BoxBorderColor #222222
+  GroupBorderColor #222222
+  GroupBackgroundColor #FFFFFF
+  GroupHeaderFontStyle bold
+}
